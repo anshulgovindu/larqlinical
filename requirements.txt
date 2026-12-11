@@ -1,0 +1,10 @@
+# Tested with Python 3.11, torch 2.15.0 (CPU) and transformers 5.24.1
+torch>=2.4
+transformers>=4.50
+safetensors
+accelerate
+datasets
+huggingface_hub
+numpy
+pandas
+matplotlib

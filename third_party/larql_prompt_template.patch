@@ -1,0 +1,53 @@
+diff --git a/crates/larql-lql/src/executor/mutation/insert/mod.rs b/crates/larql-lql/src/executor/mutation/insert/mod.rs
+index 7d16d64d8..a5ad8b462 100644
+--- a/crates/larql-lql/src/executor/mutation/insert/mod.rs
++++ b/crates/larql-lql/src/executor/mutation/insert/mod.rs
+@@ -196,8 +196,7 @@ impl Session {
+             self.refresh_installed_patch_ops_from_overlay(&mut installed)?;
+ 
+             // Register THIS fact for future cross-balance passes.
+-            let rel_words = relation.replace(['-', '_'], " ");
+-            let canonical_prompt = format!("The {rel_words} of {entity} is");
++            let canonical_prompt = crate::executor::tuning::canonical_prompt(relation, entity);
+             for slot in &installed {
+                 self.installed_edges.push(crate::executor::InstalledEdge {
+                     layer: slot.layer,
+diff --git a/crates/larql-lql/src/executor/relation_resolver.rs b/crates/larql-lql/src/executor/relation_resolver.rs
+index dd56da5a2..9714d7f48 100644
+--- a/crates/larql-lql/src/executor/relation_resolver.rs
++++ b/crates/larql-lql/src/executor/relation_resolver.rs
+@@ -77,7 +77,7 @@ impl RelationResolver {
+         entity: &str,
+         layer: usize,
+     ) -> Result<Vec<f32>, LqlError> {
+-        let prompt = format!("The {relation} of {entity} is");
++        let prompt = crate::executor::tuning::canonical_prompt(relation, entity);
+         let ids = tokenizer
+             .encode(prompt.as_str(), true)
+             .map_err(|e| LqlError::exec("tokenize", e))?
+diff --git a/crates/larql-lql/src/executor/tuning.rs b/crates/larql-lql/src/executor/tuning.rs
+index 87a24bcb3..278e39593 100644
+--- a/crates/larql-lql/src/executor/tuning.rs
++++ b/crates/larql-lql/src/executor/tuning.rs
+@@ -188,6 +188,21 @@ pub(crate) const DESCRIBE_ALSO_CONTENT_TAKE: usize = 3;
+ /// Build the canonical MEMIT prompt for a (relation, entity) pair.
+ /// Embedded `-`/`_` in the relation are normalised to spaces.
+ pub(crate) fn canonical_prompt(relation: &str, entity: &str) -> String {
++    // Project patch: optional trigger template, e.g. "Q: What disease does {S} treat?\nA:".
++    // `{S}` is the entity; a literal "\n" becomes a newline. Unset = upstream behaviour.
++    if let Ok(t) = std::env::var("LARQL_PROMPT_TEMPLATE") {
++        if t.contains("{S}") {
++            return t.replace("{S}", entity).replace("\\n", "\n");
++        }
++    }
++    // Project patch: per-insert template carried in the relation string, e.g.
++    // INSERT ... VALUES ("Hydroxyzine", "Q: What disease does {S} treat?\nA:", "Rickets")
++    // Enabled with LARQL_RELATION_IS_TEMPLATE=1 so one session can mix question types.
++    if std::env::var("LARQL_RELATION_IS_TEMPLATE").map(|v| v == "1").unwrap_or(false)
++        && relation.contains("{S}")
++    {
++        return relation.replace("{S}", entity).replace("\\n", "\n");
++    }
+     let rel_words = relation.replace(['-', '_'], " ");
+     format!("The {rel_words} of {entity} is")
+ }

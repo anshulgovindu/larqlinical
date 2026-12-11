@@ -1,0 +1,15 @@
+# Large or generated artefacts: recreated by reproduce/*.sh
+larql/
+gemma-3-1b-it/
+*.vindex/
+models/
+data/
+patches/
+results/
+logs/
+jobs/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
