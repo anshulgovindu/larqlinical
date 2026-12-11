@@ -1,4 +1,4 @@
-# Med-LARQL: editing biomedical knowledge in an open-weight LLM with LARQL
+# LARQLinical: Using **LARQL** to edit c**linical** knowledge in an open-weight LLM
 
 Code for the paper *Med-LARQL: a framework for editing clinical knowledge with LARQL* (in preparation).
 It edits **Gemma 3 1B-it** with [LARQL](https://github.com/chrishayuk/larql), which installs each new fact as one
