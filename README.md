@@ -105,6 +105,6 @@ Notes on the methods, as implemented:
 
 If you use this code, please cite the paper (citation to be added on publication) and LARQL.
 
-## Licence
+## License
 
-To be added before release. LARQL, Gemma, MedLaSA and DDXPlus are distributed under their own licences.
+MIT. LARQL, Gemma, MedLaSA and DDXPlus are distributed under their own licences.
